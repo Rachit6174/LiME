@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Project Setup Guide</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Web Project Setup Guide</h1>
+      <p>Check your tools and follow the steps for your project.</p>
+
+      <section aria-labelledby="project-type-heading">
+        <h2 id="project-type-heading">Choose your project type</h2>
+
+        <label for="project-type">Project type</label>
+        <select id="project-type">
+          <option value="">Choose one</option>
+          <option value="basic">Basic HTML, CSS, and JavaScript site</option>
+          <option value="js-app">JavaScript or TypeScript app</option>
+        </select>
+      </section>
+
+      <section id="tool-checks" hidden aria-labelledby="tool-checks-heading">
+        <h2 id="tool-checks-heading">Check your tools</h2>
+        <div id="tool-lists"></div>
+      </section>
+
+      <section id="project-path" hidden aria-labelledby="project-path-heading">
+  <h2 id="project-path-heading">What are you doing?</h2>
+  <p>Choose the guide that matches your project.</p>
+
+  <div id="path-options">
+    <button type="button" data-path="existing">
+      Joining an existing project
+    </button>
+
+    <button type="button" data-path="own">
+      Starting my own project
+    </button>
+  </div>
+
+  <ol id="guide-steps"></ol>
+</section>
+    </main>
+  </body>
+</html>

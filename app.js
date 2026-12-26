@@ -1,0 +1,206 @@
+const projectTypeSelect = document.querySelector("#project-type");
+const toolChecksSection = document.querySelector("#tool-checks");
+const toolLists = document.querySelector("#tool-lists");
+const projectPathSection = document.querySelector("#project-path");
+const pathOptions = document.querySelector("#path-options");
+const guideSteps = document.querySelector("#guide-steps");
+
+const toolsByProjectType = {
+  basic: [
+    {
+      id: "editor",
+      name: "Code editor",
+      options: ["Visual Studio Code", "WebStorm", "Sublime Text", "Other"],
+      help: "Choose an editor such as Visual Studio Code and install it from its official website.",
+    },
+    {
+      id: "browser",
+      name: "Web browser",
+      options: ["Chrome", "Firefox", "Safari", "Edge", "Other"],
+      help: "Choose a browser such as Safari, Chrome, or Firefox. Install it from its official website if needed.",
+    },
+  ],
+  "js-app": [
+    {
+      id: "editor",
+      name: "Code editor",
+      options: ["Visual Studio Code", "WebStorm", "Sublime Text", "Other"],
+      help: "Choose an editor such as Visual Studio Code and install it from its official website.",
+    },
+    {
+      id: "browser",
+      name: "Web browser",
+      options: ["Chrome", "Firefox", "Safari", "Edge", "Other"],
+      help: "Choose a browser such as Safari, Chrome, or Firefox. Install it from its official website if needed.",
+    },
+    {
+      id: "node",
+      name: "Node.js",
+      help: "Install Node.js from its official website. Follow the installer's instructions for your computer.",
+    },
+    {
+      id: "npm",
+      name: "npm",
+      help: "npm is usually installed together with Node.js. Reinstall Node.js if npm is missing.",
+    },
+  ],
+};
+
+let selectedTools = [];
+let statuses = {};
+let softwareChoices = {};
+
+function renderTools() {
+  const installed = selectedTools.filter((tool) => statuses[tool.id] === "installed");
+  const uninstalled = selectedTools.filter((tool) => statuses[tool.id] === "uninstalled");
+
+  toolLists.innerHTML = `
+    <h3>Mark each tool</h3>
+    ${selectedTools
+      .map(
+        (tool) => `
+          <p>
+            <strong>${tool.name}</strong>
+            ${
+              tool.options
+                ? `
+                  <label>
+                    <span class="visually-hidden">Choose ${tool.name}</span>
+                    <select data-choice="${tool.id}" aria-label="Choose ${tool.name}">
+                      <option value="">Choose one</option>
+                      ${tool.options
+                        .map(
+                          (option) =>
+                            `<option value="${option}" ${softwareChoices[tool.id] === option ? "selected" : ""}>${option}</option>`
+                        )
+                        .join("")}
+                    </select>
+                  </label>
+                `
+                : ""
+            }
+            <button type="button" data-tool="${tool.id}" data-status="installed">Installed</button>
+            <button type="button" data-tool="${tool.id}" data-status="uninstalled">Uninstalled</button>
+          </p>
+        `
+      )
+      .join("")}
+
+    <h3>Installed</h3>
+    <ul>
+      ${installed.map((tool) => `<li>${softwareChoices[tool.id] || tool.name}</li>`).join("") || "<li>None marked yet</li>"}
+    </ul>
+
+    <h3>Uninstalled</h3>
+    <ul>
+      ${
+        uninstalled
+          .map(
+            (tool) => `
+              <li>
+                ${softwareChoices[tool.id] || tool.name}
+                <details>
+                  <summary>Need help</summary>
+                  <p>${tool.help}</p>
+                </details>
+              </li>
+            `
+          )
+          .join("") || "<li>None marked yet</li>"
+      }
+    </ul>
+  `;
+}
+
+projectTypeSelect.addEventListener("change", () => {
+  const selectedType = projectTypeSelect.value;
+
+  if (!selectedType) {
+    toolChecksSection.hidden = true;
+    toolLists.innerHTML = "";
+    selectedTools = [];
+    statuses = {};
+    softwareChoices = {};
+    projectPathSection.hidden = true;
+    guideSteps.innerHTML = "";
+    return;
+  }
+
+  selectedTools = toolsByProjectType[selectedType];
+  statuses = {};
+  softwareChoices = {};
+  renderTools();
+  toolChecksSection.hidden = false;
+  projectPathSection.hidden = false;
+});
+
+toolLists.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-tool]");
+
+  if (!button) {
+    return;
+  }
+
+  statuses[button.dataset.tool] = button.dataset.status;
+  renderTools();
+});
+
+toolLists.addEventListener("change", (event) => {
+  const select = event.target.closest("select[data-choice]");
+
+  if (!select) {
+    return;
+  }
+
+  softwareChoices[select.dataset.choice] = select.value;
+  renderTools();
+});
+const guides = {
+  basic: {
+    existing: [
+      "Read the repository README and contribution guide. Check for setup instructions and open issues.",
+      "Open the project folder and find its main HTML file, often index.html. Open it in a browser.",
+      "If something is unclear or broken, search existing issues first, then ask a clear question or report the issue.",
+      "Create a branch for your change. Make one focused improvement and check it in the browser.",
+      "Commit your change and open a pull request with a short description and what you checked.",
+    ],
+    own: [
+      "Create a project folder with index.html, style.css, and app.js.",
+      "Build a small first version, then open it in a browser and check it at different window sizes.",
+      "Use Git to save your work in commits. Add a README explaining what the project does and how to run it.",
+      "Choose a static site hosting service and follow its deployment guide to publish the site.",
+      "After deployment, open the live site and check that its links and features work.",
+    ],
+  },
+  "js-app": {
+    existing: [
+      "Read the repository README and contribution guide. Check the required Node.js version and open issues.",
+      "Open the project folder in a terminal and run the install command documented by the project, often npm install.",
+      "Check package.json for the documented start or development command, run it, and open the local address in a browser.",
+      "If something is unclear or broken, search existing issues first, then ask a clear question or report the issue.",
+      "Create a branch, make one focused change, and run the project’s documented checks.",
+      "Commit your change and open a pull request describing the change and checks you ran.",
+    ],
+    own: [
+      "Create a project folder. Choose a framework if your app needs one, then follow its current starter instructions.",
+      "Install the project dependencies and use the command documented in package.json to run the app locally.",
+      "Build a small first version and check it in a browser. Add a README with setup and run instructions.",
+      "Use Git to save your work in commits, then publish the project to a hosting service that supports your app’s framework.",
+      "Open the deployed site and check that its main features work.",
+    ],
+  },
+};
+
+pathOptions.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-path]");
+
+  if (!button) {
+    return;
+  }
+
+  const projectType = projectTypeSelect.value;
+  const projectPath = button.dataset.path;
+  const steps = guides[projectType][projectPath];
+
+  guideSteps.innerHTML = steps.map((step) => `<li>${step}</li>`).join("");
+});
