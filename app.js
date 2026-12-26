@@ -49,6 +49,24 @@ const toolsByProjectType = {
 let selectedTools = [];
 let statuses = {};
 let softwareChoices = {};
+let customSoftwareNames = {};
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function getToolDisplayName(tool) {
+  if (softwareChoices[tool.id] === "Other") {
+    return customSoftwareNames[tool.id]?.trim() || "Other";
+  }
+
+  return softwareChoices[tool.id] || tool.name;
+}
 
 function renderTools() {
   const installed = selectedTools.filter((tool) => statuses[tool.id] === "installed");
@@ -75,6 +93,11 @@ function renderTools() {
                         )
                         .join("")}
                     </select>
+                    ${
+                      softwareChoices[tool.id] === "Other"
+                        ? `<input type="text" data-custom-choice="${tool.id}" value="${escapeHtml(customSoftwareNames[tool.id] || "")}" placeholder="Enter ${tool.name.toLowerCase()} name" aria-label="Enter ${tool.name.toLowerCase()} name">`
+                        : ""
+                    }
                   </label>
                 `
                 : ""
@@ -88,7 +111,7 @@ function renderTools() {
 
     <h3>Installed</h3>
     <ul>
-      ${installed.map((tool) => `<li>${softwareChoices[tool.id] || tool.name}</li>`).join("") || "<li>None marked yet</li>"}
+      ${installed.map((tool) => `<li>${escapeHtml(getToolDisplayName(tool))}</li>`).join("") || "<li>None marked yet</li>"}
     </ul>
 
     <h3>Uninstalled</h3>
@@ -98,7 +121,7 @@ function renderTools() {
           .map(
             (tool) => `
               <li>
-                ${softwareChoices[tool.id] || tool.name}
+                ${escapeHtml(getToolDisplayName(tool))}
                 <details>
                   <summary>Need help</summary>
                   <p>${tool.help}</p>
@@ -121,6 +144,7 @@ projectTypeSelect.addEventListener("change", () => {
     selectedTools = [];
     statuses = {};
     softwareChoices = {};
+    customSoftwareNames = {};
     projectPathSection.hidden = true;
     guideSteps.innerHTML = "";
     return;
@@ -129,6 +153,7 @@ projectTypeSelect.addEventListener("change", () => {
   selectedTools = toolsByProjectType[selectedType];
   statuses = {};
   softwareChoices = {};
+  customSoftwareNames = {};
   renderTools();
   toolChecksSection.hidden = false;
   projectPathSection.hidden = false;
@@ -148,12 +173,17 @@ toolLists.addEventListener("click", (event) => {
 toolLists.addEventListener("change", (event) => {
   const select = event.target.closest("select[data-choice]");
 
-  if (!select) {
+  if (select) {
+    softwareChoices[select.dataset.choice] = select.value;
+    renderTools();
     return;
   }
 
-  softwareChoices[select.dataset.choice] = select.value;
-  renderTools();
+  const input = event.target.closest("input[data-custom-choice]");
+
+  if (input) {
+    customSoftwareNames[input.dataset.customChoice] = input.value;
+  }
 });
 const guides = {
   basic: {

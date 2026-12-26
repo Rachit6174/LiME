@@ -96,6 +96,7 @@ h3 {
 }
 
 select,
+input[type="text"],
 button {
   min-height: 42px;
   padding: 9px 13px;
@@ -104,10 +105,15 @@ button {
   font: inherit;
 }
 
-select {
+select,
+input[type="text"] {
   max-width: 100%;
   background: rgba(10, 11, 16, 0.92);
   color: #f4f2fb;
+}
+
+input[type="text"] {
+  width: 190px;
 }
 
 button {
@@ -131,6 +137,7 @@ button:active {
 
 button:focus-visible,
 select:focus-visible,
+input[type="text"]:focus-visible,
 summary:focus-visible {
   outline: 3px solid #8be8dc;
   outline-offset: 3px;
