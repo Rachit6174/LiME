@@ -4,6 +4,8 @@ const toolLists = document.querySelector("#tool-lists");
 const projectPathSection = document.querySelector("#project-path");
 const pathOptions = document.querySelector("#path-options");
 const guideSteps = document.querySelector("#guide-steps");
+const copyChecklistButton = document.querySelector("#copy-checklist");
+const copyStatus = document.querySelector("#copy-status");
 const cursorGlow = document.querySelector("#cursor-glow");
 
 if (cursorGlow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -80,6 +82,7 @@ let selectedTools = [];
 let statuses = {};
 let softwareChoices = {};
 let customSoftwareNames = {};
+let selectedProjectPath = "";
 
 function escapeHtml(value) {
   return String(value)
@@ -177,6 +180,9 @@ projectTypeSelect.addEventListener("change", () => {
     customSoftwareNames = {};
     projectPathSection.hidden = true;
     guideSteps.innerHTML = "";
+    selectedProjectPath = "";
+    copyChecklistButton.hidden = true;
+    copyStatus.textContent = "";
     return;
   }
 
@@ -184,6 +190,9 @@ projectTypeSelect.addEventListener("change", () => {
   statuses = {};
   softwareChoices = {};
   customSoftwareNames = {};
+  selectedProjectPath = "";
+  copyChecklistButton.hidden = true;
+  copyStatus.textContent = "";
   renderTools();
   toolChecksSection.hidden = false;
   projectPathSection.hidden = false;
@@ -262,5 +271,32 @@ pathOptions.addEventListener("click", (event) => {
   const projectPath = button.dataset.path;
   const steps = guides[projectType][projectPath];
 
+  selectedProjectPath = projectPath;
+  copyChecklistButton.hidden = false;
+  copyStatus.textContent = "";
   guideSteps.innerHTML = steps.map((step) => `<li>${step}</li>`).join("");
+});
+
+copyChecklistButton.addEventListener("click", async () => {
+  if (!projectTypeSelect.value || !selectedProjectPath) {
+    return;
+  }
+
+  const projectTypeLabel = projectTypeSelect.options[projectTypeSelect.selectedIndex].text;
+  const projectPathLabel =
+    selectedProjectPath === "existing" ? "Joining an existing project" : "Starting my own project";
+  const toolSummary = selectedTools
+    .map((tool) => `- ${getToolDisplayName(tool)}: ${statuses[tool.id] || "Not checked"}`)
+    .join("\n");
+  const guideSummary = guides[projectTypeSelect.value][selectedProjectPath]
+    .map((step, index) => `${index + 1}. ${step}`)
+    .join("\n");
+  const checklist = `${projectTypeLabel}\n${projectPathLabel}\n\nTools:\n${toolSummary}\n\nSetup guide:\n${guideSummary}`;
+
+  try {
+    await navigator.clipboard.writeText(checklist);
+    copyStatus.textContent = "Checklist copied to clipboard.";
+  } catch {
+    copyStatus.textContent = "Clipboard access is unavailable in this browser context.";
+  }
 });
