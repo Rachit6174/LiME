@@ -4,6 +4,36 @@ const toolLists = document.querySelector("#tool-lists");
 const projectPathSection = document.querySelector("#project-path");
 const pathOptions = document.querySelector("#path-options");
 const guideSteps = document.querySelector("#guide-steps");
+const cursorGlow = document.querySelector("#cursor-glow");
+
+if (cursorGlow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let pointerX = window.innerWidth / 2;
+  let pointerY = window.innerHeight / 2;
+  let pointerUpdateScheduled = false;
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") {
+        return;
+      }
+
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+
+      if (pointerUpdateScheduled) {
+        return;
+      }
+
+      pointerUpdateScheduled = true;
+      window.requestAnimationFrame(() => {
+        cursorGlow.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%)`;
+        pointerUpdateScheduled = false;
+      });
+    },
+    { passive: true }
+  );
+}
 
 const toolsByProjectType = {
   basic: [

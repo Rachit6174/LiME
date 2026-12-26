@@ -24,27 +24,33 @@ body {
   line-height: 1.6;
 }
 
-body::before {
+#cursor-glow {
   position: fixed;
-  z-index: -1;
-  inset: -30%;
-  background:
-    radial-gradient(ellipse at 27% 73%, rgba(139, 71, 239, 0.35), transparent 33%),
-    radial-gradient(ellipse at 35% 67%, rgba(42, 218, 202, 0.2), transparent 29%),
-    radial-gradient(ellipse at 30% 75%, rgba(231, 76, 190, 0.16), transparent 30%);
-  content: "";
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: min(72vw, 620px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(157, 91, 255, 0.38) 0%,
+    rgba(50, 221, 204, 0.2) 36%,
+    rgba(231, 76, 190, 0.1) 54%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  opacity: 0.9;
   pointer-events: none;
-  animation: holographic-drift 24s ease-in-out infinite alternate;
+  transform: translate3d(50vw, 50vh, 0) translate(-50%, -50%);
+  transition: transform 140ms ease-out;
+  will-change: transform;
 }
 
-@keyframes holographic-drift {
-  from {
-    transform: translate3d(-4%, 4%, 0);
-  }
-
-  to {
-    transform: translate3d(4%, -4%, 0);
-  }
+/* Keep page content above the cursor-following glow. */
+main {
+  position: relative;
+  z-index: 1;
 }
 
 main {
@@ -213,8 +219,8 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before {
-    animation: none;
+  #cursor-glow {
+    transition: none;
   }
 
   *,
